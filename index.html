@@ -657,10 +657,15 @@ document.getElementById("bigArrow").innerHTML = arrowIcon(WAY_COLOR);
 document.getElementById("aufTag").innerHTML = '<img class="kel" src="' + AUF_ICON_KELLE + '" alt="">Finnisch: Aufguss alle 30 Min<span class="gap"></span>' + steamIcon("#000") + "Sanarium: Bedampfung";
 
 /* ---------- Skalierung an Fenster-/Screengroesse ---------- */
+/* Optional fuer den URL Launcher: steht das Bild quer, die Adresse mit ?drehen=links
+   bzw. ?drehen=rechts aufrufen (wie beim linken Screen). */
+const ROT = (new URLSearchParams(location.search).get("drehen") || "").toLowerCase();
 function fitScreen(){
   const el = document.querySelector(".screen");
-  const scale = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
-  el.style.transform = "scale(" + scale + ")";
+  const turned = ROT === "links" || ROT === "rechts";
+  const w = turned ? 1920 : 1080, h = turned ? 1080 : 1920;
+  const scale = Math.min(window.innerWidth / w, window.innerHeight / h);
+  el.style.transform = (turned ? "rotate(" + (ROT === "links" ? -90 : 90) + "deg) " : "") + "scale(" + scale + ")";
 }
 window.addEventListener("resize", fitScreen);
 fitScreen();
@@ -673,9 +678,17 @@ function showLoading(){
 }
 
 let dataTimer = null;
+/* fetch mit Zeitlimit: haengt eine Anfrage (z. B. Google antwortet nicht), wird nach 40 s
+   abgebrochen und neu versucht - sonst bliebe der Plan stehen, ohne dass es jemand merkt */
+function fetchT(url, opts, ms){
+  return Promise.race([
+    fetch(url, opts),
+    new Promise(function(_, rej){ setTimeout(function(){ rej(new Error("Zeitueberschreitung")); }, ms || 40000); })
+  ]);
+}
 function loadData(){
   clearTimeout(dataTimer);
-  fetch(DATA_URL, { cache: "no-store" })
+  fetchT(DATA_URL, { cache: "no-store" })
     .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
     .then(function(data){
       if(!data || typeof data !== "object" || !Object.keys(data).length) throw new Error("leere Daten");
@@ -724,7 +737,7 @@ setTimeout(safeReload, PAGE_RELOAD_MS);
 /* ---------- Selbst-Update: alte Version im Speicher des Displays erkennen ----------
    Laedt die Seite frisch von GitHub und vergleicht die BUILD-Kennung. Ist auf GitHub eine
    neuere Version, wird sie unter einer neuen Adresse geladen (umgeht den Cache des Displays). */
-const BUILD = "2026-11-03c";
+const BUILD = "2026-12-17a";
 (function(){
   const RX = new RegExp("const BUILD = " + '"' + "([0-9a-z-]+)" + '"');
   function check(){
