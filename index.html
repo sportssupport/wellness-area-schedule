@@ -244,8 +244,8 @@
 #aufguss{position:relative !important;right:auto !important;bottom:auto !important;margin-top:40px}
 #aufguss:empty{display:none}
 /* Pfeil = Spitze (SVG) + Rechteck - ohne clip-path, laeuft auch auf aelteren Display-Browsern */
-/* rechter Screen (Yodeck-Player): kein Leucht-Filter - der Player malt dafuer einen schwarzen Kasten */
-.pfw{position:relative;width:100%;display:flex;align-items:stretch;animation:pfFlow 6s ease-in-out infinite}
+/* gelber Leuchtschein um den Pfeil (laeuft im URL Launcher; unter Yodeck gab es dafuer einen schwarzen Kasten) */
+.pfw{position:relative;width:100%;display:flex;align-items:stretch;filter:drop-shadow(0 0 28px rgba(244,189,0,.55));animation:pfFlow 6s ease-in-out infinite}
 .pfw.r{flex-direction:row-reverse}
 .pfw .tip{flex:0 0 120px;position:relative;margin:0 -1px}
 .pfw .tip svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
@@ -737,7 +737,7 @@ setTimeout(safeReload, PAGE_RELOAD_MS);
 /* ---------- Selbst-Update: alte Version im Speicher des Displays erkennen ----------
    Laedt die Seite frisch von GitHub und vergleicht die BUILD-Kennung. Ist auf GitHub eine
    neuere Version, wird sie unter einer neuen Adresse geladen (umgeht den Cache des Displays). */
-const BUILD = "2026-12-17a";
+const BUILD = "2026-12-17b";
 (function(){
   const RX = new RegExp("const BUILD = " + '"' + "([0-9a-z-]+)" + '"');
   function check(){
